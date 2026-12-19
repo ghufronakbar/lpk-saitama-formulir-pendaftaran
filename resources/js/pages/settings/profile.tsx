@@ -1,0 +1,99 @@
+import { Form, Head, usePage } from '@inertiajs/react';
+import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
+import Heading from '@/components/heading';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { edit } from '@/routes/profile';
+
+export default function Profile() {
+    const { auth } = usePage().props;
+
+    if (!auth.user) {
+        return null;
+    }
+
+    return (
+        <>
+            <Head title="Profil Admin" />
+
+            <h1 className="sr-only">Profil Admin</h1>
+
+            <div className="space-y-6">
+                <Heading
+                    variant="small"
+                    title="Profil Admin"
+                    description="Ubah nama dan email akun pengelola"
+                />
+
+                <Form
+                    {...ProfileController.update.form()}
+                    options={{
+                        preserveScroll: true,
+                    }}
+                    className="space-y-6"
+                >
+                    {({ processing, errors }) => (
+                        <>
+                            <div className="grid gap-2">
+                                <Label htmlFor="name">Nama</Label>
+
+                                <Input
+                                    id="name"
+                                    className="mt-1 block w-full"
+                                    defaultValue={auth.user?.name ?? ''}
+                                    name="name"
+                                    required
+                                    autoComplete="name"
+                                />
+
+                                <InputError
+                                    className="mt-2"
+                                    message={errors.name}
+                                />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="email">Email</Label>
+
+                                <Input
+                                    id="email"
+                                    type="email"
+                                    className="mt-1 block w-full"
+                                    defaultValue={auth.user?.email ?? ''}
+                                    name="email"
+                                    required
+                                    autoComplete="username"
+                                />
+
+                                <InputError
+                                    className="mt-2"
+                                    message={errors.email}
+                                />
+                            </div>
+
+                            <div className="flex items-center gap-4">
+                                <Button
+                                    disabled={processing}
+                                    data-test="update-profile-button"
+                                >
+                                    Simpan
+                                </Button>
+                            </div>
+                        </>
+                    )}
+                </Form>
+            </div>
+        </>
+    );
+}
+
+Profile.layout = {
+    breadcrumbs: [
+        {
+            title: 'Profil',
+            href: edit(),
+        },
+    ],
+};
